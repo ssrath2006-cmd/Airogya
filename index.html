@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Airogya — AI Health Companion</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-sA+e2QkC6kzGjv2wq3gG6T0Z0j9Y3m2y2g9g+v2wF0k=" crossorigin=""/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🩺</div>
+      <div>
+        <h1 id="title">Airogya</h1>
+        <small id="subtitle">AI Health Companion</small>
+      </div>
+    </div>
+
+    <div class="controls">
+      <select id="lang" aria-label="Language selector">
+        <option value="en">English 🇬🇧</option>
+        <option value="hi">हिन्दी 🇮🇳</option>
+        <option value="or">ଓଡ଼ିଆ 🇮🇳</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <!-- Health alert banner -->
+    <div id="alertBanner" class="alert-banner">
+      <div>
+        <strong id="alertTitle">⚠️ Dengue Cases Rising</strong>
+        <p id="alertText">Increase in dengue cases reported in your area. Take preventive measures and seek help if you have fever, headache, or joint pain.</p>
+      </div>
+      <button id="dismissAlert" aria-label="Dismiss">✕</button>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h2 id="heroTitle">Your Trusted AI Health Companion</h2>
+      <p id="heroText">Get clear, simple health information in your preferred language. Airogya helps with symptoms, vaccines, nearby centers, and govt schemes. 💚</p>
+    </section>
+
+    <!-- Services cards -->
+    <section class="cards">
+      <div class="card">
+        <h3 id="card1">💬 Health Assistant Chat</h3>
+        <p id="card1txt">Ask about symptoms, diseases, and basic guidance. Not a substitute for professional medical advice.</p>
+      </div>
+      <div class="card">
+        <h3 id="card2">💉 Vaccination Info</h3>
+        <p id="card2txt">Learn about vaccines, schedules, and where to get vaccinated. 🗓️</p>
+      </div>
+      <div class="card">
+        <h3 id="card3">🏥 Nearby Centers</h3>
+        <p id="card3txt">Find primary health centers and hospitals near you using pincode or city.</p>
+      </div>
+      <div class="card">
+        <h3 id="card4">📜 Govt Schemes</h3>
+        <p id="card4txt">Short descriptions of public health programs like Ayushman Bharat and vaccination drives.</p>
+      </div>
+    </section>
+
+    <!-- Detailed sections -->
+    <section class="info-grid">
+      <div class="box">
+        <h4 id="diseasesTitle">Common Diseases & Info 🦠</h4>
+        <div class="disease-list" id="diseaseList">
+          <div class="disease">
+            <button class="acc-btn">🤒 Fever / Viral Infection</button>
+            <div class="acc-panel" data-key="fever">
+              <p>Symptoms: fever, body ache, chills. Advice: rest, hydrate, paracetamol for fever; see doctor if high fever or red flags.</p>
+            </div>
+          </div>
+
+          <div class="disease">
+            <button class="acc-btn">🦟 Dengue</button>
+            <div class="acc-panel" data-key="dengue">
+              <p>Symptoms: high fever, severe joint pain, rash. Advice: get tested, hydration, urgent care if bleeding or severe pain.</p>
+            </div>
+          </div>
+
+          <div class="disease">
+            <button class="acc-btn">🌬️ Influenza / Flu</button>
+            <div class="acc-panel" data-key="flu">
+              <p>Symptoms: fever, cough, sore throat. Advice: rest, fluids, consult for antivirals in high-risk people, get seasonal vaccine.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="box">
+        <h4 id="vaccineTitle">Vaccines & Schedules 💉</h4>
+        <ul id="vaccineList">
+          <li>Childhood vaccines — Routine immunizations at public centers.</li>
+          <li>Seasonal flu vaccine — Recommended for elderly and at-risk groups annually.</li>
+          <li>COVID boosters — As per latest government guidance.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h4 id="polTitle">Government Policies & Schemes 📜</h4>
+        <ul id="policyList">
+          <li>Ayushman Bharat — Free hospitalization for eligible families.</li>
+          <li>Immunization drives — Regular campaigns in local centres.</li>
+          <li>Telehealth services — Consultations via public portals.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h4 id="emTitle">Emergency & First Aid 🚑</h4>
+        <p>Call emergency number (108 / 112) if life is at risk. Basic first-aid tips and quick actions for bleeding, choking, burns listed here.</p>
+      </div>
+    </section>
+
+    <!-- Nearby center finder (LIVE) -->
+    <section class="finder box">
+      <h4 id="nearTitle">Find Nearby Health Centers 🧭</h4>
+      <div class="finder-row">
+        <input id="pincode" placeholder="Enter pincode or city (e.g., 110001 or Mumbai)" />
+        <button id="findBtn">🔎 Find</button>
+      </div>
+
+      <div id="centerResults" class="results">Enter pincode and click Find — live OpenStreetMap data will be used. 🗺️</div>
+
+      <div id="mapContainer" class="map-container" aria-hidden="true">
+        <div id="map" style="height:320px;border-radius:8px;overflow:hidden;"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Made with ❤️ by Airogya — Provides guidance, not medical diagnosis. For emergencies call local services immediately.</p>
+    </footer>
+  </main>
+
+  <!-- Floating chatbot -->
+  <div id="chatWidget" class="chat-widget closed" aria-hidden="true">
+    <button id="chatToggle" class="chat-toggle">💬 Airogya</button>
+
+    <div class="chat-panel" role="dialog" aria-modal="false">
+      <div class="chat-header">
+        <div>🩺 Airogya Buddy</div>
+        <button id="closeChat">✕</button>
+      </div>
+      <div id="chatBody" class="chat-body">
+        <div class="bot-msg">Hello! Tell me your symptoms or ask about vaccines, nearby centers, or government schemes. Example: "I have fever" or "pincode 700001".</div>
+      </div>
+
+      <div class="chat-controls">
+        <input id="chatInput" placeholder="Type symptoms, e.g., fever, cough, or 'pincode 110001'"/>
+        <button id="sendBtn">➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-o8A1Qm2bY9U6k4gJxv4Q6vYxK4Zb0p4p0gq+gI3r3jk=" crossorigin=""></script>
+
+  <script src="script.js"></script>
+</body>
+</html>
